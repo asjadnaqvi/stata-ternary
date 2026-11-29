@@ -1,7 +1,7 @@
 {smcl}
-{* 07May2025}{...}
+{* 29Nov2026}{...}
 {hi:help ternary}{...}
-{right:{browse "https://github.com/asjadnaqvi/stata-ternary":ternary v1.3 (GitHub)}}
+{right:{browse "https://github.com/asjadnaqvi/stata-ternary":ternary v1.4 (GitHub)}}
 
 {hline}
 
@@ -11,7 +11,7 @@
 {marker syntax}{title:Syntax}
 
 {p 8 15 2}
-{cmd:ternary} {it:varL varR varB} {ifin}, 
+{cmd:ternary} {it:varR varL varB} {ifin}, 
                 {cmd:[} {opt by(var)} {opt cuts(num)} {opt zoom} {cmd:pad}({it:num}) {opt norm:alize}({it:1}|{it:100}) {opt nofill} {opt points} {opt lines} {opt labels}
                    {opt colorL(str)} {opt colorR(str)} {opt colorB(str)} {opt lw:idth(str)} {opt msym:bol(str)} {opt msize(str)} {opt mc:olor(str)} {opt mlc:olor(str)} {opt mlw:idth(str)} {opt labc:olor(str)} {opt ticks:ize(str)} 
 				  {opt mlab:el(var)} {opt mlabs:ize(str)} {opt mlabc:olor(str)} {opt mlabpos:ition(str)} {opt scale} {opt format(fmt)} {opt palette(str)} {opt legend(options)}  *                                  
@@ -24,9 +24,11 @@ The options are described as follows:
 {synopthdr}
 {synoptline}
 
-{p2coldent : {opt ternary varL varR varB}}The order of the variables is {it:Left}, {it:Right} and {it:Bottom}.{p_end}
+{p2coldent : {opt ternary varR varL varB}}The order of the variables is {it:Right}, {it:Left} and {it:Bottom}.{p_end}
 
 {p2coldent : {opt cuts(num)}}Total number of evenly-spaced segments in the triangle. Default is {opt cuts(5)}.{p_end}
+
+{p 4 4 2}With {opt points}, observations exactly on a shared cut are assigned to the first matching triangle, with upward triangles checked before downward triangles. This matches {cmd:trimap} v1.2 and newer.{p_end}
 
 {p2coldent : {opt zoom}}Zoom into the data based on the data min/max extents. Use this option if the data points are clustered in a part of the triangle.{p_end}
 
@@ -135,8 +137,8 @@ Please note that the GitHub version might be newer than the SSC version.
 
 {title:Package details}
 
-Version      : {bf:ternary} v1.3
-This release : 07 May 2025
+Version      : {bf:ternary} v1.4
+This release : 29 Nov 2026
 First release: 28 Aug 2024
 Repository   : {browse "https://github.com/asjadnaqvi/stata-ternary":GitHub}
 Keywords     : Stata, graph, ternary, triplot

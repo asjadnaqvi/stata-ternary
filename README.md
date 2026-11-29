@@ -12,8 +12,8 @@
 ---
 
 
-# ternary v1.3
-(07 May 2025)
+# ternary v1.4
+(29 Nov 2026)
 
 This package provides the ability to draw tri-variate plots in Stata.
 
@@ -22,13 +22,13 @@ This package provides the ability to draw tri-variate plots in Stata.
 
 The package can be installed via SSC or GitHub. The GitHub version, *might* be more recent due to bug fixes, feature updates etc, and *may* contain syntax improvements and changes in *default* values. See version numbers below. Eventually the GitHub version is published on SSC.
 
-The SSC version (**v1.2**):
+The SSC version (**v1.3**):
 
 ```stata
 ssc install ternary, replace
 ```
 
-Or it can be installed from GitHub (**v1.3**):
+Or it can be installed from GitHub (**v1.4**):
 
 ```stata
 net install ternary, from("https://raw.githubusercontent.com/asjadnaqvi/stata-ternary/main/installation/") replace
@@ -64,7 +64,7 @@ graph set window fontface "Arial Narrow"
 The syntax for the latest version is as follows:
 
 ```stata
-ternary varL varR varB [if] [in], [ by(var) cuts(num) zoom pad(num) normalize(1|100) nofill points lines labels colorL(str) colorR(str)
+ternary varR varL varB [if] [in], [ by(var) cuts(num) zoom pad(num) normalize(1|100) nofill points lines labels colorL(str) colorR(str)
 	colorB(str) lwidth(str) msymbol(str) msize(str) mcolor(str) mlcolor(str) mlwidth(str) labcolor(str) ticksize(str) mlabel(var)
 	mlabsize(str) mlabcolor(str) mlabposition(str) scale format(fmt) palette(str) legend(options) * ]
 ```
@@ -74,10 +74,10 @@ See the help file `help ternary` for details.
 The most basic use is as follows:
 
 ```stata
-ternary varL varR varB
+ternary varR varL varB
 ```
 
-representing left, right and bottom variables respectively.
+representing right, left and bottom variables respectively.
 
 
 ## Citation guidelines
@@ -361,6 +361,25 @@ ternary y_Y_GE65 y_Y15_64 y_Y_LT15, by(region) cuts(2) nofill malpha(100) zoom l
 <img src="/figures/ternary20_4.png" width="100%">
 
 
+### v1.4 (corrected point colors)
+
+Version 1.4 corrects how observations are assigned to triangles. Observations that fall exactly on a shared cut are now assigned to the first matching triangle, with upward triangles checked before downward triangles. As a result, point colors always align with the triangle fills and with `trimap` (v1.2 or newer):
+
+```stata
+ternary y_Y_GE65 y_Y15_64 y_Y_LT15, cuts(2) malpha(100) norm(100) palette(burd)
+```
+
+<img src="/figures/ternary21_1.png" width="100%">
+
+The same cut-offs with `nofill` and `points` to color the markers by their respective triangles:
+
+```stata
+ternary y_Y_GE65 y_Y15_64 y_Y_LT15, cuts(2) nofill points malpha(100) norm(100) palette(burd)
+```
+
+<img src="/figures/ternary21_2.png" width="100%">
+
+
 
 ## Feedback
 
@@ -368,6 +387,13 @@ Please open an [issue](https://github.com/asjadnaqvi/stata-ternary/issues) to re
 
 
 ## Change log
+
+**v1.4 (29 Nov 2026)**
+- Corrected the assignment of points to triangles. Observations exactly on a shared cut are now assigned to the first matching triangle, with upward triangles checked before downward triangles. This aligns the point colors with the triangle fills and with `trimap` v1.2.
+- Corrected the `zoom` padding calculation.
+- Internal calculations are now carried out in double precision to avoid rounding errors in normalized data.
+- The command now exits with an error if observations cannot be assigned to a triangle.
+- Documentation fixes: the variable order is *Right*, *Left*, and *Bottom*.
 
 **v1.3 (07 May 2025)**
 - Option `by()` added to allow markers to vary by categories.

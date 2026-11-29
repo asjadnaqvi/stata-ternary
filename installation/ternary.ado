@@ -1,6 +1,7 @@
-*! ternary v1.3 (05 May 2025)
+*! ternary v1.4 (29 Nov 2026)
 *! Asjad Naqvi (asjadnaqvi@gmail.com)
 
+* v1.4 (29 Nov 2026): Correct point color assignment and zoom padding.
 * v1.3 (04 May 2025): by() added, palette() added, legend() added, msym() now takes a list
 * v1.2 (12 Mar 2025): Marker weights added. fill is now default. nofill now has to be specified. norm(100) should now work. Option pad() added.
 * v1.1 (12 Sep 2024): Marker label options added. Normalize option added. Better zoom
@@ -118,6 +119,7 @@ quietly {
 	ren `1' _R
 	ren `2' _L
 	ren `3' _B
+	recast double _R _L _B
 	
 	
 	// run checks
@@ -155,9 +157,10 @@ quietly {
 			exit
 		}
 		
-		replace _L = _L / `normlvl'
-		replace _R = _R / `normlvl'
-		replace _B = _B / `normlvl'
+		// Correct rounding in near-unit totals stored as floats.
+		replace _L = _L / cond(abs(_total - `normlvl') <= `normlvl' * 1e-6, _total, `normlvl')
+		replace _R = _R / cond(abs(_total - `normlvl') <= `normlvl' * 1e-6, _total, `normlvl')
+		replace _B = _B / cond(abs(_total - `normlvl') <= `normlvl' * 1e-6, _total, `normlvl')
 		
 	}
 		
@@ -203,7 +206,7 @@ quietly {
 		}
 		
 		
-		local mymax = min(1, `mymax' * (1 + (`pad' / 100))) // pad
+		local mymax = max(0, `mymax' * (1 - (`pad' / 100))) // pad
 		
 		local mymax = 1 - `mymax'
 		
@@ -228,6 +231,7 @@ quietly {
 
 
 	// add rows if required
+	local sample_n = _N
 	if _N < `=`cuts' + 5' set obs `=`cuts' + 5'
 	
 	local diff = (`mymax' - `mymin') / `cuts'
@@ -430,11 +434,9 @@ quietly {
 				gen double A2 = abs((`x1'*(_ytr - `y2') + _xtr*(`y2' - `y1') + `x1'*(`y1' - _ytr)) ) if missing(tri_id)
 				gen double A3 = abs((`x1'*(`y1' - _ytr) + `x2'*(_ytr - `y1') + _xtr*(`y1' - `y1')) ) if missing(tri_id)
 				
-				gen double temp_`id' = round((A1+A2+A3) * 10) / 10
+				replace tri_id = `id' if missing(tri_id) & abs(A1+A2+A3-1) <= 1e-10
 				
-				replace tri_id = `id' if missing(tri_id) & temp_`id'==1
-				
-				drop A1 A2 A3 temp_`id'		
+				drop A1 A2 A3		
 				
 				local ++j
 				local ++counter
@@ -467,16 +469,20 @@ quietly {
 				gen double A2 = abs((`x1'*(_ytr - `y2') + _xtr*(`y2' - `y1') + `x2'*(`y1' - _ytr)) ) if missing(tri_id)
 				gen double A3 = abs((`x1'*(`y1' - _ytr) + `x2'*(_ytr - `y1') + _xtr*(`y1' - `y1')) ) if missing(tri_id)
 				
-				gen double temp_`id' = round((A1+A2+A3) * 10) / 10
+				replace tri_id = `id' if missing(tri_id) & abs(A1+A2+A3-1) <= 1e-10
 				
-				replace tri_id = `id' if missing(tri_id) & temp_`id'==1
-				
-				drop A1 A2 A3 temp_`id'					
+				drop A1 A2 A3					
 
 				local ++j
 				local ++counter
 			}
 		}			
+
+		count if _n <= `sample_n' & missing(tri_id)
+		if r(N) {
+			noisily display as error "Unable to assign " r(N) " observation(s) to a triangle; check that components are nonnegative and have positive, properly normalized totals."
+			exit 459
+		}
 		
 		merge m:1 tri_id using `_points'
 		
